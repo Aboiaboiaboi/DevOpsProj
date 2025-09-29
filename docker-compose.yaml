@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: postgres-db
+    environment:
+      POSTGRES_USER: newuser
+      POSTGRES_PASSWORD: 696969
+      POSTGRES_DB: book_library
+    ports:
+      - "5432:5432"  # Optional, for host access
+    volumes:
+      - db-data:/var/lib/postgresql/data  # Persist data
+
+  backend:
+    build: ./backend
+    container_name: backend-container
+    env_file: ./backend/.env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    environment:
+      # Override DATABASE_URL to point to db container
+      DATABASE_URL: "postgresql://newuser:696969@db:5432/book_library?schema=public"
+
+  frontend:
+    build: ./frontend
+    container_name: frontend-container
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
+    
